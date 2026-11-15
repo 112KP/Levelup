@@ -76,3 +76,17 @@ test('personal values and encrypted names embedded in activity text decrypt for 
         clearActiveEncryptionSession('player-1')
     }
 })
+
+test('a previous user session is cleared when another account logs in', async () => {
+    const firstSession = await createUserEncryptionSession('player-1', 'a sufficiently long passphrase')
+    setActiveEncryptionSession(firstSession)
+
+    const encryptedQuestName = await encryptText('Quest name', firstSession, 'quests.name')
+    clearActiveEncryptionSession('player-2')
+
+    await assert.rejects(
+        decryptPersonalText(encryptedQuestName, 'player-1', 'quests.name'),
+        /Unlock encrypted data to view this value/,
+    )
+    clearActiveEncryptionSession('player-1')
+})

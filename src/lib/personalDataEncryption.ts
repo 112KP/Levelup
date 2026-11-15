@@ -209,8 +209,8 @@ export function setActiveEncryptionSession(session: UserEncryptionSession | null
     activeSession = session
 }
 
-export function clearActiveEncryptionSession(userId?: string) {
-    if (!userId || activeSession?.userId === userId) activeSession = null
+export function clearActiveEncryptionSession(_userId?: string) {
+    activeSession = null
 }
 
 function getSession(userId: string) {
