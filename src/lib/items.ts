@@ -102,6 +102,22 @@ export function formatItemEffectSummary(value: unknown, itemType: ItemType) {
     return summary.join(', ')
 }
 
+export function formatItemUseEffectSummary(value: unknown) {
+    return formatItemEffectSummary(value, 'consumable')
+}
+
+export function formatEquipmentAbilitySummary(value: unknown) {
+    const effects = normalizeItemEffects(value)
+    return abilityEffectKeys
+        .flatMap((key) => {
+            const amount = effects[key]
+            if (!amount) return []
+            const label = `${key.charAt(0).toUpperCase()}${key.slice(1)}`
+            return [`${formatEffectAmount(amount)} ${label}`]
+        })
+        .join(', ')
+}
+
 export async function fetchItems(userId: string) {
     const result = await supabase.from('items').select('*').eq('user_id', userId).order('created_at', { ascending: false })
     if (result.error || !result.data) return result

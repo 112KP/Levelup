@@ -7,7 +7,8 @@ import {
     createItem,
     deleteItem,
     fetchItems,
-    formatItemEffectSummary,
+    formatEquipmentAbilitySummary,
+    formatItemUseEffectSummary,
     normalizeItemEffects,
     toggleEquip,
     updateItem,
@@ -41,7 +42,7 @@ function getItemForm(item: ItemRow) {
         item_type: item.item_type,
         rarity: item.rarity,
         quantity: item.quantity,
-        is_equipped: item.is_equipped,
+        is_equipped: item.is_equipped && item.quantity > 0,
         stat_bonus: normalizeItemEffects(item.stat_bonus),
     }
 }
@@ -59,7 +60,7 @@ export function ItemsPage() {
     const [error, setError] = useState('')
     const [formError, setFormError] = useState('')
     const [filter, setFilter] = useState<'all' | ItemType>('all')
-    const [effectFilter, setEffectFilter] = useState<'all' | 'hp' | 'mp' | 'emotion' | 'energy' | 'fatigue'>('all')
+    const [effectFilter, setEffectFilter] = useState<'all' | 'hp' | 'mp' | 'emotion' | 'energy' | 'fatigue' | 'gold'>('all')
     const [form, setForm] = useState(defaultForm)
     const [busy, setBusy] = useState(false)
     const [busyItemId, setBusyItemId] = useState<string | null>(null)
@@ -136,14 +137,15 @@ export function ItemsPage() {
         setBusy(true)
         setFormError('')
 
+        const quantity = Math.max(0, Math.trunc(Number(form.quantity) || 0))
         const payload = {
             name: form.name.trim(),
             description: form.description.trim() || null,
             item_type: form.item_type,
             rarity: form.rarity,
-            quantity: Number(form.quantity) || 0,
-            is_equipped: form.is_equipped,
-            stat_bonus: form.item_type === 'material' ? {} : buildItemEffectJson(form.stat_bonus),
+            quantity,
+            is_equipped: form.is_equipped && quantity > 0,
+            stat_bonus: buildItemEffectJson(form.stat_bonus),
         }
 
         if (!payload.name) {
@@ -235,6 +237,7 @@ export function ItemsPage() {
                     <option value="emotion">{VITAL_LABELS.emotion}</option>
                     <option value="energy">{VITAL_LABELS.energy}</option>
                     <option value="fatigue">{VITAL_LABELS.fatigue}</option>
+                    <option value="gold">Gold</option>
                 </select>
                     </div>
 
@@ -252,7 +255,9 @@ export function ItemsPage() {
                                     ? VITAL_LABELS.mind
                                     : effectFilter === 'fatigue'
                                         ? VITAL_LABELS.fatigue
-                                        : VITAL_LABELS[effectFilter]
+                                        : effectFilter === 'gold'
+                                            ? 'Gold'
+                                            : VITAL_LABELS[effectFilter]
                             } effect match these filters.`}
                     </p>
                 ) : (
@@ -275,19 +280,23 @@ export function ItemsPage() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {groupItems.map((item) => (
+                                                {groupItems.map((item) => {
+                                                    const useEffectSummary = formatItemUseEffectSummary(item.stat_bonus)
+                                                    const abilitySummary = item.item_type === 'equipment'
+                                                        ? formatEquipmentAbilitySummary(item.stat_bonus)
+                                                        : ''
+                                                    return (
                                                     <tr key={item.id}>
                                                         <td>
                                                             <strong>{item.name}</strong>
-                                                            {formatItemEffectSummary(item.stat_bonus, item.item_type) && (
-                                                                <div className="item-effect-summary">{formatItemEffectSummary(item.stat_bonus, item.item_type)}</div>
-                                                            )}
+                                                            <div className="item-effect-summary">{useEffectSummary || 'No configured use effect.'}</div>
+                                                            {abilitySummary && <div className="item-effect-summary">Passive ability display: {abilitySummary}</div>}
                                                             {item.description && <div className="muted-copy">{item.description}</div>}
                                                         </td>
                                                         <td><span className={`rarity-badge ${rarityColors[item.rarity]}`}>{item.rarity}</span></td>
                                                         <td>{item.quantity}</td>
                                                         <td>
-                                                            <button type="button" className={`toggle-pill ${item.is_equipped ? 'on' : 'off'}`} disabled={busyItemId === item.id} onClick={() => void handleToggle(item)}>
+                                                            <button type="button" className={`toggle-pill ${item.is_equipped ? 'on' : 'off'}`} disabled={busyItemId === item.id || (item.quantity < 1 && !item.is_equipped)} onClick={() => void handleToggle(item)}>
                                                                 {item.is_equipped ? 'Equipped' : 'Unequipped'}
                                                             </button>
                                                         </td>
@@ -298,7 +307,7 @@ export function ItemsPage() {
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                ))}
+                                                )})}
                                             </tbody>
                                         </table>
                                     </div>
@@ -343,20 +352,32 @@ export function ItemsPage() {
                     <div className="field-group inline-grid two-up">
                         <div>
                             <label htmlFor="inventory-item-quantity">Quantity</label>
-                            <input id="inventory-item-quantity" className="field-input" type="number" min="0" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: Number(event.target.value) })} />
+                            <input
+                                id="inventory-item-quantity"
+                                className="field-input"
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={form.quantity}
+                                onChange={(event) => {
+                                    const quantity = Math.max(0, Math.trunc(Number(event.target.value) || 0))
+                                    setForm((current) => ({
+                                        ...current,
+                                        quantity,
+                                        is_equipped: quantity > 0 && current.is_equipped,
+                                    }))
+                                }}
+                            />
                         </div>
                         <div className="checkbox-row">
-                            <label><input type="checkbox" checked={form.is_equipped} onChange={(event) => setForm({ ...form, is_equipped: event.target.checked })} /> Equipped</label>
+                            <label><input type="checkbox" checked={form.is_equipped && Number(form.quantity) > 0} disabled={Number(form.quantity) < 1} onChange={(event) => setForm({ ...form, is_equipped: event.target.checked })} /> Equipped</label>
                         </div>
                     </div>
-                    {form.item_type !== 'material' && (
-                        <EffectBuilder
-                            key={`${editingId ?? 'new'}-${form.item_type}`}
-                            itemType={form.item_type}
-                            effects={form.stat_bonus}
-                            onChange={(stat_bonus) => setForm((current) => ({ ...current, stat_bonus }))}
-                        />
-                    )}
+                    <EffectBuilder
+                        key={`${editingId ?? 'new'}-${form.item_type}`}
+                        effects={form.stat_bonus}
+                        onChange={(stat_bonus) => setForm((current) => ({ ...current, stat_bonus }))}
+                    />
 
                     {formError && <p className="status-error" role="alert">{formError}</p>}
 

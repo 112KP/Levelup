@@ -2,7 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { House } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { executeItemUse, fetchItems, formatItemEffectSummary, normalizeItemEffects } from '../lib/items'
+import {
+    executeItemUse,
+    fetchItems,
+    formatEquipmentAbilitySummary,
+    formatItemUseEffectSummary,
+    normalizeItemEffects,
+} from '../lib/items'
 import { getInventoryItemCounts, getInventoryItems, getVitalDecreaseConfirmation } from '../lib/itemInventory'
 import type { ItemRow, ItemType } from '../types/database.types'
 
@@ -74,10 +80,8 @@ export function InventoryPage() {
     async function handleUse(item: ItemRow) {
         if (busyItemIds.current.size > 0) return
 
-        if (item.item_type === 'consumable') {
-            const confirmation = getVitalDecreaseConfirmation(normalizeItemEffects(item.stat_bonus))
-            if (confirmation && !window.confirm(confirmation)) return
-        }
+        const confirmation = getVitalDecreaseConfirmation(normalizeItemEffects(item.stat_bonus))
+        if (confirmation && !window.confirm(confirmation)) return
 
         busyItemIds.current.add(item.id)
         setBusyItemId(item.id)
@@ -164,7 +168,10 @@ export function InventoryPage() {
                 ) : (
                     <div className="inventory-card-grid">
                         {visibleItems.map((item) => {
-                            const effectSummary = formatItemEffectSummary(item.stat_bonus, item.item_type)
+                            const effectSummary = formatItemUseEffectSummary(item.stat_bonus)
+                            const abilitySummary = item.item_type === 'equipment'
+                                ? formatEquipmentAbilitySummary(item.stat_bonus)
+                                : ''
                             return (
                                 <article className="inventory-item-card" key={item.id}>
                                     <header className="inventory-item-header">
@@ -172,19 +179,18 @@ export function InventoryPage() {
                                             <h3>{item.name}</h3>
                                             <span className={`rarity-badge ${rarityColors[item.rarity]}`}>{item.rarity}</span>
                                         </div>
-                                        {item.item_type !== 'equipment' && (
-                                            <span className="inventory-item-quantity">Qty {item.quantity}</span>
-                                        )}
+                                        <span className="inventory-item-quantity">Qty {item.quantity}</span>
                                     </header>
-                                    {item.item_type === 'consumable' && item.is_equipped && (
+                                    {item.is_equipped && (
                                         <span className="inventory-equipped-chip">Equipped</span>
                                     )}
                                     {item.description && <p className="inventory-item-description">{item.description}</p>}
                                     <p className="item-effect-summary">
-                                        {item.item_type === 'equipment'
-                                            ? effectSummary ? `While equipped: ${effectSummary}` : 'No passive effects.'
-                                            : effectSummary || 'No stat effect.'}
+                                        {effectSummary || 'No configured use effect.'}
                                     </p>
+                                    {abilitySummary && (
+                                        <p className="item-effect-summary">Passive ability display: {abilitySummary}</p>
+                                    )}
                                     <button
                                         type="button"
                                         className="primary-button inventory-use-button"

@@ -2,10 +2,7 @@ import type { ItemRow, ItemType } from '../types/database.types'
 import type { ItemEffects } from './items'
 
 export function getInventoryItems(items: ItemRow[], type: ItemType) {
-    return items.filter((item) => {
-        if (type === 'consumable') return item.item_type === type && item.quantity >= 1
-        return item.item_type === type && item.is_equipped
-    })
+    return items.filter((item) => item.item_type === type && item.quantity >= 1 && item.is_equipped)
 }
 
 export function getInventoryItemCounts(items: ItemRow[]): Record<ItemType, number> {

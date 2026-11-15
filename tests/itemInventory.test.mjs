@@ -17,14 +17,17 @@ const item = (overrides) => ({
     ...overrides,
 })
 
-test('inventory tabs include only equipped gear/materials and available consumables', () => {
+test('all inventory tabs include only stocked and equipped items', () => {
     const items = [
-        item({ id: 'equipped-gear', item_type: 'equipment', is_equipped: true }),
+        item({ id: 'equipped-gear', item_type: 'equipment', quantity: 2, is_equipped: true }),
         item({ id: 'unequipped-gear', item_type: 'equipment' }),
-        item({ id: 'equipped-consumable', is_equipped: true }),
+        item({ id: 'equipped-consumable', quantity: 3, is_equipped: true }),
+        item({ id: 'unequipped-consumable', quantity: 2 }),
         item({ id: 'used-consumable', quantity: 0 }),
-        item({ id: 'equipped-material', item_type: 'material', is_equipped: true }),
+        item({ id: 'equipped-material', item_type: 'material', quantity: 2, is_equipped: true }),
         item({ id: 'unequipped-material', item_type: 'material' }),
+        item({ id: 'depleted-gear', item_type: 'equipment', quantity: 0, is_equipped: true }),
+        item({ id: 'depleted-material', item_type: 'material', quantity: 0, is_equipped: true }),
     ]
 
     assert.deepEqual(getInventoryItems(items, 'equipment').map(({ id }) => id), ['equipped-gear'])
