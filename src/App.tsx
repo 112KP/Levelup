@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
-import { Backpack, CircleUserRound, LogOut, RefreshCw, Share2, ShieldCheck } from 'lucide-react'
+import { Backpack, CircleUserRound, LogOut, RefreshCw, ScrollText, Share2, ShieldCheck } from 'lucide-react'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/useAuth'
 import { CornerFrame } from './components/status/CornerFrame'
@@ -22,6 +22,7 @@ import { ManualPage } from './pages/ManualPage'
 import { TimezoneProvider } from './auth/TimezoneProvider'
 import { AbilityStreakProvider } from './auth/AbilityStreakProvider'
 import { PersonalDataEncryptionProvider } from './auth/PersonalDataEncryptionProvider'
+import { AffirmationsDialog, type AffirmationsDialogMode } from './components/AffirmationsDialog'
 import { supabase } from './lib/supabaseClient'
 import { decryptPersonalText, encryptPersonalText } from './lib/personalDataEncryption'
 import {
@@ -50,9 +51,10 @@ type ProfileNavigationMenuProps = {
     showRefresh: boolean
     refreshing: boolean
     onRefresh: () => void
+    onOpenAffirmations: (mode: AffirmationsDialogMode) => void
 }
 
-function ProfileNavigationMenu({ showRefresh, refreshing, onRefresh }: ProfileNavigationMenuProps) {
+function ProfileNavigationMenu({ showRefresh, refreshing, onRefresh, onOpenAffirmations }: ProfileNavigationMenuProps) {
     const { logout } = useAuth()
     const [open, setOpen] = useState(false)
     const [logoutError, setLogoutError] = useState('')
@@ -153,6 +155,15 @@ function ProfileNavigationMenu({ showRefresh, refreshing, onRefresh }: ProfileNa
                         <Backpack size={19} aria-hidden="true" />
                     </NavLink>
                     <button
+                        className="home-refresh-button"
+                        type="button"
+                        aria-label="Open affirmations"
+                        title="Affirmations"
+                        onClick={() => onOpenAffirmations('view')}
+                    >
+                        <ScrollText size={19} aria-hidden="true" />
+                    </button>
+                    <button
                         className={`home-refresh-button${refreshing ? ' is-refreshing' : ''}`}
                         type="button"
                         aria-label="Refresh home"
@@ -191,6 +202,17 @@ function ProfileNavigationMenu({ showRefresh, refreshing, onRefresh }: ProfileNa
                                     {label}
                                 </NavLink>
                             ))}
+                            <button
+                                className="profile-menu-link profile-menu-action"
+                                type="button"
+                                onClick={() => {
+                                    setOpen(false)
+                                    onOpenAffirmations('edit')
+                                }}
+                            >
+                                <ScrollText size={16} aria-hidden="true" />
+                                <span>Set Affirmations</span>
+                            </button>
                             <button
                                 className="profile-menu-link profile-menu-logout"
                                 type="button"
@@ -525,6 +547,7 @@ function AppShell() {
         .some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))
     const [homeRefresh, setHomeRefresh] = useState<(() => Promise<void>) | null>(null)
     const [refreshing, setRefreshing] = useState(false)
+    const [affirmationsDialogMode, setAffirmationsDialogMode] = useState<AffirmationsDialogMode>('closed')
     const registerHomeRefresh = useCallback((refresh: (() => Promise<void>) | null) => {
         setHomeRefresh(() => refresh)
     }, [])
@@ -580,8 +603,10 @@ function AppShell() {
                     showRefresh={location.pathname === '/'}
                     refreshing={refreshing}
                     onRefresh={() => void refreshHome()}
+                    onOpenAffirmations={setAffirmationsDialogMode}
                 />
             </header>
+            <AffirmationsDialog mode={affirmationsDialogMode} onModeChange={setAffirmationsDialogMode} />
 
             <main className="management-main">
                 {location.pathname === '/profile'

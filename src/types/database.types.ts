@@ -215,6 +215,12 @@ export type ActivityLogRow = {
     created_at: string
 }
 
+export type AffirmationsRow = {
+    user_id: string
+    encrypted_content: string
+    updated_at: string
+}
+
 export interface Database {
     public: {
         Tables: {
@@ -345,6 +351,19 @@ export interface Database {
                 Row: ActivityLogRow
                 Insert: never
                 Update: never
+                Relationships: []
+            }
+            affirmations: {
+                Row: AffirmationsRow
+                Insert: {
+                    user_id: string
+                    encrypted_content: string
+                    updated_at?: string
+                }
+                Update: {
+                    encrypted_content?: string
+                    updated_at?: string
+                }
                 Relationships: []
             }
         }
