@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Plus, SkipForward, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { GAME_RULES } from '../lib/gameRules'
 import { fetchDungeons, getDaysRemaining } from '../lib/dungeons'
 import {
     addQuestToToday,
@@ -78,6 +79,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [busyId, setBusyId] = useState<string | null>(null)
+    const [suppressQuestHoverUntilPointerMoves, setSuppressQuestHoverUntilPointerMoves] = useState(false)
     const [toast, setToast] = useState('')
     const [busyAddId, setBusyAddId] = useState<string | null>(null)
     const [milestoneToasts, setMilestoneToasts] = useState<string[]>([])
@@ -141,7 +143,11 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
         return () => window.clearTimeout(timer)
     }, [milestoneToasts, toast])
 
-    async function changeQuestStatus(entry: QuestBoardEntry, status: 'completed' | 'failed') {
+    async function changeQuestStatus(
+        entry: QuestBoardEntry,
+        status: 'completed' | 'failed',
+        suppressHoverOnComplete = false,
+    ) {
         setBusyId(entry.id)
         setError('')
         const result = status === 'completed' ? await completeQuest(entry.id) : await failQuest(entry.id)
@@ -152,6 +158,9 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
         }
 
         const quest = entry.quests
+        if (status === 'completed' && suppressHoverOnComplete) {
+            setSuppressQuestHoverUntilPointerMoves(true)
+        }
         setEntries((current) => current.map((item) => item.id === entry.id ? { ...item, status } : item))
         if (quest && status === 'completed') {
             const previousStreaks = new Map(streaks.map((streak) => [streak.ability, streak]))
@@ -226,7 +235,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
         }
 
         addQuestDialogRef.current?.close()
-        setToast(`${quest.name} added to ${quest.recurrence === 'weekly' ? 'this week' : 'today'}'s To-Do list.`)
+        setToast(`${quest.name} added to today's To-Do list.`)
         setBusyAddId(null)
         await loadHome()
     }
@@ -241,7 +250,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
     const availableQuests = quests
         .filter((quest) =>
             quest.is_active
-            && quest.recurrence !== 'daily'
+            && GAME_RULES.quests.manualAddableRecurrences.some((recurrence) => recurrence === quest.recurrence)
             && !entries.some((entry) => entry.quest_id === quest.id),
         )
         .sort((a, b) => praharOrder[a.prahar] - praharOrder[b.prahar])
@@ -257,7 +266,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
                 <div>
                     <p className="eyebrow">DAILY QUEST BOARD</p>
                     <h2 id="home-title">Today&apos;s quests</h2>
-                    <p className="home-quest-recurrence">Weekly quests stay here through Sunday. Unfinished quests are skipped the next time your board loads after the week ends.</p>
+                    <p className="home-quest-recurrence">Weekly quests load automatically for each Monday–Sunday week. Unfinished quests are skipped the next time your board loads after the week ends.</p>
                 </div>
                 <button
                     type="button"
@@ -281,7 +290,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
                         </button>
                     </header>
                     {availableQuests.length === 0 ? (
-                        <p className="status-empty">No active weekly or one-time quests are available to add today.</p>
+                        <p className="status-empty">No active one-time quests are available to add today.</p>
                     ) : (
                         <div className="today-quest-picker-list">
                             {availableQuests.map((quest) => (
@@ -360,7 +369,15 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
                     {activeTab === 'pending' ? 'No quests to do today or this week.' : activeTab === 'completed' ? 'No quests completed today or this week.' : 'No quests skipped today or this week — nice.'}
                 </p>
             ) : (
-                <div className="quest-board-list" role="tabpanel">
+                <div
+                    className={`quest-board-list${suppressQuestHoverUntilPointerMoves ? ' suppress-quest-hover' : ''}`}
+                    role="tabpanel"
+                    onPointerMove={() => {
+                        if (suppressQuestHoverUntilPointerMoves) {
+                            setSuppressQuestHoverUntilPointerMoves(false)
+                        }
+                    }}
+                >
                     {visibleEntries.map((entry) => {
                         const quest = entry.quests
                         if (!quest) return null
@@ -375,7 +392,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
                                         type="button"
                                         aria-label={`Complete ${quest.name}`}
                                         disabled={busyId === entry.id}
-                                        onClick={() => void changeQuestStatus(entry, 'completed')}
+                                        onClick={(event) => void changeQuestStatus(entry, 'completed', event.detail > 0)}
                                     >
                                         <Check size={19} aria-hidden="true" />
                                     </button>
@@ -387,7 +404,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
                                     </div>
                                     <p className="home-quest-recurrence">
                                         <span>{recurrenceLabel(quest.recurrence)}</span>
-                                        {quest.recurrence === 'weekly' && <span>· Added {formatDateInTimeZone(entry.quest_date, { dateStyle: 'medium' }, undefined, timeZone)}</span>}
+                                        {quest.recurrence === 'weekly' && <span>· Week of {formatDateInTimeZone(getWeekStartDateKey(entry.quest_date), { dateStyle: 'medium' }, undefined, timeZone)}</span>}
                                         {goalLabel && <span className="home-quest-goal">{goalLabel}</span>}
                                     </p>
                                     <div className="home-quest-abilities" aria-label="Quest abilities">

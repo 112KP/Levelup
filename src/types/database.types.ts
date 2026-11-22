@@ -164,7 +164,10 @@ export type SkillRow = {
     skill_type: SkillType
     skill_level: number
     linked_stat: StatName | null
+    hp_cost: number
     mp_cost: number
+    emotion_cost: number
+    energy_cost: number
     cooldown_minutes: number
     unlocked_at: string | null
     created_at: string
@@ -304,7 +307,10 @@ export interface Database {
                     skill_type?: SkillType
                     skill_level?: number
                     linked_stat?: StatName | null
+                    hp_cost?: number
                     mp_cost?: number
+                    emotion_cost?: number
+                    energy_cost?: number
                     cooldown_minutes?: number
                     unlocked_at?: string | null
                 }

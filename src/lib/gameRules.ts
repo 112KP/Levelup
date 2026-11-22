@@ -50,7 +50,7 @@ export const GAME_RULES = {
         displayNameMaxLength: 50,
     },
     quests: {
-        manualAddableRecurrences: ['weekly', 'one_time'],
+        manualAddableRecurrences: ['one_time'],
         completionPerAbilityPerDay: 1,
         nameMaxLength: 120,
     },

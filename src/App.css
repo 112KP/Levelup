@@ -1091,6 +1091,12 @@ body:has(.workspace-shell) {
     box-shadow: 0 0 14px rgba(62, 198, 255, 0.45);
 }
 
+.quest-board-list.suppress-quest-hover .quest-complete-button:hover:not(:disabled) {
+    color: var(--home-blue);
+    background: rgba(62, 198, 255, 0.08);
+    box-shadow: none;
+}
+
 .home-quest-copy {
     min-width: 0;
 }

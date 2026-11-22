@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient'
 import type { Database, QuestLogRow, QuestRow } from '../types/database.types'
 import { formatVitalEffect } from './vitals'
 import { GAME_RULES } from './gameRules'
+import { getWeekStartDateKey } from './dateTime'
 import {
     decryptPersonalText,
     encryptPersonalTextForActiveSession,
@@ -99,7 +100,7 @@ export async function addQuestToToday(questId: string) {
 }
 
 export async function fetchTodayQuestLogs(userId: string, day: string) {
-    return fetchQuestBoardLogs(userId, day, day)
+    return fetchQuestBoardLogs(userId, day, getWeekStartDateKey(day))
 }
 
 export async function fetchQuestBoardLogs(userId: string, day: string, weekStart: string) {

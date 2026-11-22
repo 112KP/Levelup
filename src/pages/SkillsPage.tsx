@@ -11,7 +11,10 @@ const defaultForm = {
     skill_type: 'active' as SkillType,
     skill_level: 1,
     linked_stat: 'strength' as StatName,
+    hp_cost: 0,
     mp_cost: 0,
+    emotion_cost: 0,
+    energy_cost: 0,
     cooldown_minutes: 0,
 }
 
@@ -71,7 +74,10 @@ export function SkillsPage() {
             skill_type: skill.skill_type,
             skill_level: skill.skill_level,
             linked_stat: skill.linked_stat ?? 'strength',
+            hp_cost: skill.hp_cost,
             mp_cost: skill.mp_cost,
+            emotion_cost: skill.emotion_cost,
+            energy_cost: skill.energy_cost,
             cooldown_minutes: skill.cooldown_minutes,
         })
         setError('')
@@ -95,7 +101,10 @@ export function SkillsPage() {
             skill_type: form.skill_type,
             skill_level: Number(form.skill_level) || 1,
             linked_stat: form.linked_stat,
+            hp_cost: Number(form.hp_cost) || 0,
             mp_cost: Number(form.mp_cost) || 0,
+            emotion_cost: Number(form.emotion_cost) || 0,
+            energy_cost: Number(form.energy_cost) || 0,
             cooldown_minutes: Number(form.cooldown_minutes) || 0,
         }
 
@@ -174,7 +183,7 @@ export function SkillsPage() {
                                     <th>Type</th>
                                     <th>Level</th>
                                     <th>Linked stat</th>
-                                    <th>{VITAL_LABELS.mind} / CD</th>
+                                    <th>Vital costs / CD</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -188,7 +197,14 @@ export function SkillsPage() {
                                         <td>{skill.skill_type}</td>
                                         <td>{skill.skill_level}</td>
                                         <td>{skill.linked_stat ?? '—'}</td>
-                                        <td>{skill.mp_cost} / {skill.cooldown_minutes}m</td>
+                                        <td>
+                                            <div>
+                                                {VITAL_LABELS.body} {skill.hp_cost} · {VITAL_LABELS.mind} {skill.mp_cost}
+                                            </div>
+                                            <div>
+                                                {VITAL_LABELS.emotion} {skill.emotion_cost} · {VITAL_LABELS.energy} {skill.energy_cost} · {skill.cooldown_minutes}m
+                                            </div>
+                                        </td>
                                         <td>
                                             <div className="inline-actions">
                                                 <button type="button" className="link-button" onClick={() => handleEdit(skill)}>Edit</button>
@@ -231,6 +247,11 @@ export function SkillsPage() {
                         </select></label>
                         <label className="field-group" htmlFor="skill-mp-cost">{VITAL_LABELS.mind} cost<input id="skill-mp-cost" className="field-input" type="number" min="0" value={form.mp_cost} onChange={(event) => setForm({ ...form, mp_cost: Number(event.target.value) })} /></label>
                     </div>
+                    <div className="inline-grid two-up">
+                        <label className="field-group" htmlFor="skill-hp-cost">{VITAL_LABELS.body} cost<input id="skill-hp-cost" className="field-input" type="number" min="0" value={form.hp_cost} onChange={(event) => setForm({ ...form, hp_cost: Number(event.target.value) })} /></label>
+                        <label className="field-group" htmlFor="skill-emotion-cost">{VITAL_LABELS.emotion} cost<input id="skill-emotion-cost" className="field-input" type="number" min="0" value={form.emotion_cost} onChange={(event) => setForm({ ...form, emotion_cost: Number(event.target.value) })} /></label>
+                    </div>
+                    <label className="field-group" htmlFor="skill-energy-cost">{VITAL_LABELS.energy} cost<input id="skill-energy-cost" className="field-input" type="number" min="0" value={form.energy_cost} onChange={(event) => setForm({ ...form, energy_cost: Number(event.target.value) })} /></label>
                     <label className="field-group" htmlFor="skill-cooldown">Cooldown (minutes)<input id="skill-cooldown" className="field-input" type="number" min="0" value={form.cooldown_minutes} onChange={(event) => setForm({ ...form, cooldown_minutes: Number(event.target.value) })} /></label>
                     {formError && <p className="status-error" role="alert">{formError}</p>}
                     <footer className="manage-form-actions">
