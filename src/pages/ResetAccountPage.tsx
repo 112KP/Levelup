@@ -30,7 +30,7 @@ export function ResetAccountPage() {
                 streaks, quest history, activity history, and dungeon progress.
             </p>
             <p>
-                Your account, profile name, timezone, quest templates, skills, items, dungeons,
+                Your account, profile name, timezone, Lifeline estimate, quest templates, skills, items, dungeons,
                 and unlocked titles will remain. This action cannot be undone.
             </p>
 

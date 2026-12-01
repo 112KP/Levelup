@@ -44,6 +44,7 @@ const statDetails: {
     ]
 
 const profileColumns = 'id,user_id,display_name,timezone,job,rank,active_title_id,level,hp_current,hp_max,mp_current,mp_max,emotion_current,emotion_max,energy_current,energy_max,fatigue,xp,xp_to_next,career_xp,xp_career_linked,strength,agility,sense,vitality,intelligence,career,career_ability,available_points,gold,created_at,updated_at' as const
+type StatusProfile = Omit<Profile, 'birth_year' | 'death_year'>
 
 async function imageToBase64(image: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -66,8 +67,8 @@ export function StatusWindow() {
     const { streaks, error: streakError, refresh: refreshStreaks } = useAbilityStreaks()
     const userId = session?.user.id
     const profileImageRef = useRef<HTMLElement | null>(null)
-    const [profile, setProfile] = useState<Profile | null>(null)
-    const profileRef = useRef<Profile | null>(null)
+    const [profile, setProfile] = useState<StatusProfile | null>(null)
+    const profileRef = useRef<StatusProfile | null>(null)
     const [activeTitle, setActiveTitle] = useState<string | null>(null)
     const questDialogRef = useRef<HTMLDialogElement | null>(null)
     const [questHistory, setQuestHistory] = useState<QuestHistoryEntry[]>([])
@@ -93,7 +94,7 @@ export function StatusWindow() {
         let levelUpTimer: number | undefined
         void refreshStreaks()
 
-        async function commitProfile(nextProfile: Profile | null) {
+        async function commitProfile(nextProfile: StatusProfile | null) {
             if (nextProfile) {
                 nextProfile = {
                     ...nextProfile,

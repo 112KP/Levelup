@@ -494,6 +494,29 @@ export function getManualSections(milestones: StreakMilestoneRow[]): ManualSecti
             metrics: titleMetrics,
         },
         {
+            id: 'lifeline',
+            title: 'Lifeline',
+            intro: 'Lifeline is a private, display-only estimate shown from Home.',
+            notes: [
+                { title: 'Set or change your estimate', text: 'Enter your birth year and life expectancy. The ring marks elapsed calendar years and leaves the current year unfilled until it ends.' },
+                { title: 'Display only', text: 'Lifeline does not change progression, quests, streaks, shields, vitals, titles, or rewards. It is not recorded in History or shared with other players.' },
+            ],
+            metrics: [
+                metric(
+                    'lifeline',
+                    'Lifeline',
+                    'A private estimate displayed as a ring of calendar-year ticks.',
+                    'Home, from the Lifeline icon in the top bar.',
+                    'Save or update your estimate.',
+                    'Change your estimate at any time.',
+                    'Birth year must be valid; life expectancy must be a whole number within the allowed range.',
+                    'Display only. It does not affect game progression or rewards and is not shown in History or shared views.',
+                    'The current calendar year remains unfilled until that year ends.',
+                    'Use your best estimate; it is tentative and can be changed.',
+                ),
+            ],
+        },
+        {
             id: 'history',
             title: 'History',
             intro: 'History is a paged activity list, newest entries first.',
@@ -567,6 +590,7 @@ const baseGlossary: GlossaryTerm[] = [
     { term: 'History', definition: 'A paged list of selected recorded events.', section: 'history' },
     { term: 'Intelligence', definition: 'An ability that raises the Mind ceiling.', section: 'abilities' },
     { term: 'Level', definition: 'Your overall progression level, raised by XP rewards.', section: 'character' },
+    { term: 'Lifeline', definition: 'A private, display-only estimate shown as a calendar-year ring.', section: 'lifeline' },
     { term: 'Material', definition: 'An inventory item with no implemented use effect.', section: 'inventory' },
     { term: 'Milestone', definition: 'A configured streak length that awards points to its ability.', section: 'streaks' },
     { term: 'Mind', definition: 'A current vital with a ceiling raised by Strength, Agility, and Intelligence.', section: 'vitals' },

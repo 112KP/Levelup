@@ -27,3 +27,4 @@ Manual content in the same change.
 - `use_item` checks the authenticated owner and locks the item row. All item types require equipped status and quantity of at least one, apply only their configured current-vital, fatigue, and gold effects with the existing clamps, and consume one. The final use automatically unequips the item. Every successful use writes an `item_use` activity entry.
 - Ability keys in item effects are positive-only display bonuses. `use_item` must never apply them to stored abilities; ability points come from streak milestones.
 - `toggle_equip` checks ownership, locks the item row, and toggles `is_equipped` for equipment, materials, and consumables. Equipping requires quantity above zero. All Inventory tabs show only equipped items with quantity remaining.
+- Lifeline is display-only, private, and stored as birth_year and death_year written only through set_lifeline.

@@ -40,6 +40,8 @@ export type ProfileRow = {
     user_id: string
     display_name: string | null
     timezone: string
+    birth_year: number | null
+    death_year: number | null
     job: string
     rank: Rank
     active_title_id: string | null
@@ -427,6 +429,10 @@ export interface Database {
             }
             set_timezone: {
                 Args: { p_tz: string }
+                Returns: void
+            }
+            set_lifeline: {
+                Args: { p_birth_year: number; p_life_expectancy: number }
                 Returns: void
             }
             refresh_ability_streaks: {

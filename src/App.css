@@ -395,6 +395,24 @@ body:has(.workspace-shell) {
     font-weight: 600;
 }
 
+.lifeline-trigger {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(168, 110, 255, 0.45);
+    border-radius: 50%;
+    color: var(--blue-accent);
+    background: rgba(10, 18, 36, 0.86);
+    box-shadow: 0 0 14px rgba(168, 110, 255, 0.15);
+}
+
+.lifeline-trigger:hover,
+.lifeline-trigger:focus-visible {
+    border-color: var(--blue-accent);
+    box-shadow: 0 0 16px rgba(62, 198, 255, 0.28);
+}
+
 .profile-button {
     display: grid;
     width: 44px;
@@ -1509,6 +1527,169 @@ body:has(.workspace-shell) {
 .manage-dialog::backdrop {
     background: rgba(3, 5, 12, 0.78);
     backdrop-filter: blur(3px);
+}
+
+.lifeline-dialog {
+    width: min(calc(100% - 24px), 360px);
+    max-width: 360px;
+}
+
+.lifeline-dialog .manage-form {
+    gap: 16px;
+}
+
+.lifeline-dialog-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.lifeline-dialog .dialog-close-button {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+}
+
+.lifeline-form {
+    display: grid;
+    gap: 10px;
+}
+
+.lifeline-form label {
+    color: #bfe6ff;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.lifeline-form input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid rgba(168, 110, 255, 0.42);
+    border-radius: 5px;
+    color: #dfefff;
+    background: rgba(7, 10, 18, 0.8);
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.lifeline-form input:focus {
+    border-color: #3ec6ff;
+    outline: 2px solid rgba(62, 198, 255, 0.35);
+    outline-offset: 2px;
+}
+
+.lifeline-estimate {
+    margin: 4px 0 0;
+    color: #c7ffe0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.lifeline-help,
+.lifeline-message {
+    margin: 0;
+    color: #a8bbd7;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.lifeline-form .manage-form-actions {
+    margin-top: 6px;
+}
+
+.lifeline-form .manage-form-actions button,
+.lifeline-message .secondary-button,
+.lifeline-passed .secondary-button {
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 12px;
+}
+
+.lifeline-error {
+    margin: 0;
+    color: #ff9aab;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.lifeline-view {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+.lifeline-ring {
+    display: block;
+    width: min(100%, 320px);
+    height: auto;
+    overflow: visible;
+}
+
+.lifeline-tick {
+    fill: rgba(127, 147, 184, 0.3);
+    opacity: 0.72;
+    animation: lifeline-tick-appear 420ms ease-out both;
+}
+
+.lifeline-tick.is-filled {
+    fill: #3ec6ff;
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(62, 198, 255, 0.75));
+}
+
+.lifeline-tick.is-current {
+    fill: transparent;
+    stroke: #b083ff;
+    stroke-width: 1.2px;
+    opacity: 1;
+    filter: drop-shadow(0 0 2px rgba(176, 131, 255, 0.55));
+}
+
+.lifeline-caption {
+    margin: 0;
+    color: #a8bbd7;
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+.lifeline-passed {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    color: #dfefff;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.lifeline-passed p {
+    margin: 0;
+}
+
+.lifeline-toast {
+    margin: 0;
+    color: #c7ffe0;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+@keyframes lifeline-tick-appear {
+    from {
+        opacity: 0.15;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lifeline-tick {
+        animation: none;
+    }
 }
 
 .welcome-dialog {

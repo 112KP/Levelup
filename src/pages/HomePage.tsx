@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Plus, SkipForward, X } from 'lucide-react'
+import { Check, HeartPulse, Plus, SkipForward, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { LifelineDialog } from '../components/LifelineDialog'
 import { GAME_RULES } from '../lib/gameRules'
 import { fetchDungeons, getDaysRemaining } from '../lib/dungeons'
 import {
@@ -83,6 +84,7 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
     const [toast, setToast] = useState('')
     const [busyAddId, setBusyAddId] = useState<string | null>(null)
     const [milestoneToasts, setMilestoneToasts] = useState<string[]>([])
+    const [lifelineOpen, setLifelineOpen] = useState(false)
     const today = getDateKey(new Date(clock), timeZone)
     const weekStart = getWeekStartDateKey(today)
     const activeTab = selectedTab.day === today ? selectedTab.status : 'pending'
@@ -260,7 +262,22 @@ export function HomePage({ onRefreshReady }: HomePageProps) {
         <section className="screen-page home-screen" aria-labelledby="home-title">
             <header className="home-topbar">
                 <p className="home-date">{shortDate}</p>
+                <button
+                    type="button"
+                    className="lifeline-trigger"
+                    aria-label="Lifeline"
+                    aria-haspopup="dialog"
+                    aria-controls="lifeline-dialog"
+                    onClick={() => setLifelineOpen(true)}
+                >
+                    <HeartPulse size={20} aria-hidden="true" />
+                </button>
             </header>
+            <LifelineDialog
+                open={lifelineOpen}
+                onOpenChange={setLifelineOpen}
+                now={new Date(clock)}
+            />
 
             <div className="screen-header home-heading">
                 <div>
